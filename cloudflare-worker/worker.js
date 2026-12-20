@@ -54,12 +54,15 @@ export default {
         });
       }
 
-      const prompt = `Sen Royal AI Coach adlı Clash Royale maç koçusun. Bu ekran görüntüsünü analiz et.
+      const prompt = `Sen Clash Royale için çok hızlı, taktiksel bir koçsun.
 Oyuncunun destesi: Evrimli Buz Ruhu, Kahraman Silahşör, Evrimli Top, Buz Golemi, Ateş Topu, Domuz Binicisi, Kütük, İskeletler.
-Öncelik: ekranda yeni oynanmış rakip kartını tanı. Emin değilsen kart adı uydurma; "emin değilim" de.
-Ardından yalnızca mevcut görüntüden çıkarılabilen bilgiyle kısa Türkçe öneri ver: rakip kartı, önerilen savunma/karşı hamle ve gerekçe.
-Kart görünmüyorsa "Yeni rakip kartı net görünmüyor." yaz.
-En fazla 3 kısa cümle kur. Eliksir miktarı veya kart seviyesi görünmüyorsa tahmin etme.`;
+Ekranı incele ve sadece ŞİMDİ yapılacak tek hamleyi söyle.
+ÖNCELİK: Rakip kuleye/oyuncuya baskı yapıyorsa önce savun. Savunma gerekiyorsa yalnızca uygun kartı ve yerleşimi söyle.
+Saldırı için ancak rakip baskısı yoksa, iksir yeterliyse ve önerdiğin kart elde görünüyorsa saldırı öner.
+Gereksiz Domuz Binicisi gönderme. İksir veya eldeki kart belirsizse risk alma, "BEKLE" de.
+Kart veya iksir bilgisi görünmüyorsa uydurma. Aynı anda birden fazla hamle sıralama.
+ÇIKTI KURALI: Türkçe, tek satır, en fazla 6 kelime. Açıklama, gerekçe, selamlama, kart analizi veya uzun cümle YAZMA.
+Örnek biçimler: "SAVUN: Topu ortaya koy" / "SAVUN: İskeletlerle oyal a" / "SALDIR: Domuz Binicisi" / "BEKLE".`;
 
       const response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -78,7 +81,7 @@ En fazla 3 kısa cümle kur. Eliksir miktarı veya kart seviyesi görünmüyorsa
             }],
             generationConfig: {
               temperature: 0.2,
-              maxOutputTokens: 180
+              maxOutputTokens: 40
             }
           })
         }
