@@ -202,8 +202,15 @@ class CaptureService : Service() {
                         }
                     }
                 } else {
-                    val detail = response.optString("error", "Sunucu hatası (HTTP $status)")
-                    handler.post { showMessage(detail) }
+                    val error = response.optString("error", "Sunucu hatası")
+                    val details = response.optString("details", "")
+                    val apiStatus = response.optInt("status", status)
+                    val message = if (details.isNotBlank()) {
+                        "$error (Gemini HTTP $apiStatus): $details"
+                    } else {
+                        "$error (HTTP $status)"
+                    }
+                    handler.post { showMessage(message) }
                 }
             } catch (_: Exception) {
                 handler.post { showMessage("Sunucuya bağlanılamadı. İnternetini kontrol et.") }
