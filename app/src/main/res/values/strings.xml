@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Royal AI Coach otomatik kart yerleştirme izni. Yalnızca kullanıcı otomatik modu açtığında dokunma hareketi gönderir.</string>
+</resources>
