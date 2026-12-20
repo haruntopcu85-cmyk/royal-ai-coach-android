@@ -178,7 +178,7 @@ class CaptureService : Service() {
                 val stream = if (status in 200..299) connection.inputStream else connection.errorStream
                 val responseText = stream.bufferedReader().use { it.readText() }
                 val response = JSONObject(responseText)
-                if (status in 200..299 && response.has("advice")) {
+                if (status in 200..299 && (response.has("answer") || response.has("advice"))) {
                     val answer = response.optString("answer", response.optString("advice", ""))
                     handler.post {
                         if (!AutoPlayControl.enabled) {
