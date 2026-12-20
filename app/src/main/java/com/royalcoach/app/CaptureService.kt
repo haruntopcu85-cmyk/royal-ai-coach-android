@@ -12,7 +12,6 @@ import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.*
-import android.speech.tts.TextToSpeech
 import android.util.Base64
 import android.view.Gravity
 import android.view.WindowManager
@@ -21,35 +20,29 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.Locale
 import java.util.concurrent.Executors
 
-class CaptureService : Service(), TextToSpeech.OnInitListener {
+class CaptureService : Service() {
     companion object {
         private const val WORKER_URL = "https://royal-ai-coach-v2.haruntopcu85.workers.dev"
         private const val ANALYSIS_COOLDOWN_MS = 12000L
-        private const val SPEECH_COOLDOWN_MS = 12000L
     }
 
     private var projection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
     private var overlay: TextView? = null
-    private var tts: TextToSpeech? = null
     private val handler = Handler(Looper.getMainLooper())
     private val networkExecutor = Executors.newSingleThreadExecutor()
     @Volatile private var analysisInProgress = false
     private var lastFrameSignature = Long.MIN_VALUE
     private var lastAnalysisAt = 0L
-    private var lastSpokenAdvice = ""
-    private var lastSpokenAt = 0L
     private var width = 0
     private var height = 0
     private var density = 1
 
     override fun onCreate() {
         super.onCreate()
-        tts = TextToSpeech(this, this)
         createNotificationChannel()
     }
 
@@ -186,21 +179,26 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
                 val responseText = stream.bufferedReader().use { it.readText() }
                 val response = JSONObject(responseText)
                 if (status in 200..299 && response.has("advice")) {
-                    val advice = response.optString("advice",
-                        response.optString("answer", "BEKLE"))
-                        .replace(Regex("\\s+"), " ").trim().take(72)
+                    val answer = response.optString("answer", response.optString("advice", ""))
                     handler.post {
-                        showMessage(advice)
-                        val now = SystemClock.elapsedRealtime()
-                        val command = advice.uppercase(Locale("tr", "TR"))
-                        val isWait = command.contains("BEKLE") ||
-                            command.contains("NET DEĞİL") ||
-                            command.contains("ÖNERİ YOK")
-                        if (!isWait && advice != lastSpokenAdvice &&
-                            now - lastSpokenAt >= SPEECH_COOLDOWN_MS && tts != null) {
-                            lastSpokenAdvice = advice
-                            lastSpokenAt = now
-                            tts?.speak(advice, TextToSpeech.QUEUE_FLUSH, null, "royal_advice")
+                        if (!AutoPlayControl.enabled) {
+                            showMessage("Sessiz analiz: otomatik mod kapalı")
+                        } else {
+                            try {
+                                val clean = answer.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+                                val action = JSONObject(clean)
+                                if (action.optString("action") == "play") {
+                                    val slot = action.optInt("card_slot", -1)
+                                    val x = action.optInt("target_x_pct", -1)
+                                    val y = action.optInt("target_y_pct", -1)
+                                    val sent = AutoPlayControl.playCard(slot, x, y)
+                                    showMessage(if (sent) "Hamle uygulanıyor…" else "Dokunma izni / hizmeti gerekli")
+                                } else {
+                                    showMessage("BEKLE")
+                                }
+                            } catch (_: Exception) {
+                                showMessage("Güvenli hamle belirlenemedi: BEKLE")
+                            }
                         }
                     }
                 } else {
@@ -245,10 +243,6 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
         handler.post { overlay?.text = message }
     }
 
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) tts?.language = Locale("tr", "TR")
-    }
-
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             val channel = NotificationChannel("royal_coach", "Royal AI Coach",
@@ -267,8 +261,6 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
         imageReader?.close()
         projection?.stop()
         networkExecutor.shutdownNow()
-        tts?.stop()
-        tts?.shutdown()
         super.onDestroy()
     }
 
