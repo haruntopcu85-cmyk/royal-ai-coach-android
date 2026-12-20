@@ -77,43 +77,12 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
         return START_NOT_STICKY
     }
 
+    // Temporary safe capture loop: do not treat arbitrary screen animation as a new card.
+    // Actual opponent-card recognition will be added in a later version.
     private val captureLoop = object : Runnable {
         override fun run() {
             val image = imageReader?.acquireLatestImage()
-            if (image != null) {
-                try {
-                    val plane = image.planes[0]
-                    val buffer = plane.buffer
-                    val pixelStride = plane.pixelStride
-                    val rowStride = plane.rowStride
-                    val rowPadding = rowStride - pixelStride * width
-                    val bitmap = android.graphics.Bitmap.createBitmap(
-                        width + rowPadding / pixelStride, height,
-                        android.graphics.Bitmap.Config.ARGB_8888)
-                    bitmap.copyPixelsFromBuffer(buffer)
-                    // Lightweight frame-change signature sampled from the frame.
-                    var signature = 0L
-                    val stepX = (width / 24).coerceAtLeast(1)
-                    val stepY = (height / 24).coerceAtLeast(1)
-                    for (y in 0 until height step stepY) {
-                        for (x in 0 until width step stepX) {
-                            signature = signature * 31 + bitmap.getPixel(x, y).toLong()
-                        }
-                    }
-                    bitmap.recycle()
-                    val now = System.currentTimeMillis()
-                    if (lastFrameSignature != 0L && signature != lastFrameSignature &&
-                        now - lastChangeAt > 1800) {
-                        lastChangeAt = now
-                        showMessage("Ekranda yeni hareket algılandı. Kartı tanıma özelliği sonraki sürümde eklenecek.")
-                    }
-                    lastFrameSignature = signature
-                } catch (_: Exception) {
-                    showMessage("Ekran karesi okunamadı.")
-                } finally {
-                    image.close()
-                }
-            }
+            image?.close()
             handler.postDelayed(this, 500)
         }
     }
@@ -143,7 +112,6 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
 
     private fun showMessage(message: String) {
         overlay?.text = "Royal AI Coach\n$message"
-        tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "coach_message")
     }
 
     override fun onInit(status: Int) {
