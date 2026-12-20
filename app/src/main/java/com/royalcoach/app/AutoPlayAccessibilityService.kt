@@ -34,7 +34,6 @@ class AutoPlayAccessibilityService : AccessibilityService() {
     fun tapCardAndPlace(slot: Int, targetXPct: Int, targetYPct: Int): Boolean {
         if (!AutoPlayControl.enabled) return false
         val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
         val screenW = metrics.widthPixels.toFloat()
         val screenH = metrics.heightPixels.toFloat()
