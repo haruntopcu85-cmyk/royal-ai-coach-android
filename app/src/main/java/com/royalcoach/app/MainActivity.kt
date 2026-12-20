@@ -26,8 +26,9 @@ class MainActivity : Activity() {
             textSize = 24f
         })
         root.addView(TextView(this).apply {
-            text = "Önce yüzen pencere iznini ver. Sonra ekran yakalamayı başlat. Bu ilk sürüm ekran değişimini yerel olarak algılar; henüz gerçek AI kart tanıma içermez."
+            text = "Bu sürüm, oyun ekranındaki değişiklikleri aralıklarla analiz için Royal AI Coach sunucusuna gönderir. Görüntüler Gemini tarafından işlenir. Bildirimler veya kişisel bilgiler görünüyorsa ekran paylaşımını başlatma. Uygulama yalnızca hamle önerir; senin yerine kart oynatmaz."
             textSize = 15f
+            setPadding(0, 18, 0, 18)
         })
         root.addView(Button(this).apply {
             text = "Yüzen pencere iznini ver"
@@ -39,7 +40,7 @@ class MainActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
-            text = "Ekran analizini başlat"
+            text = "Canlı AI analizini başlat"
             setOnClickListener {
                 if (!Settings.canDrawOverlays(this@MainActivity)) {
                     startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
