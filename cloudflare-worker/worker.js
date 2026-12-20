@@ -62,7 +62,7 @@ Saldırı için ancak rakip baskısı yoksa, iksir yeterliyse ve önerdiğin kar
 Gereksiz Domuz Binicisi gönderme. İksir veya eldeki kart belirsizse risk alma, "BEKLE" de.
 Kart veya iksir bilgisi görünmüyorsa uydurma. Aynı anda birden fazla hamle sıralama.
 ÇIKTI KURALI: Türkçe, tek satır, en fazla 6 kelime. Açıklama, gerekçe, selamlama, kart analizi veya uzun cümle YAZMA.
-Örnek biçimler: "SAVUN: Topu ortaya koy" / "SAVUN: İskeletlerle oyal a" / "SALDIR: Domuz Binicisi" / "BEKLE".`;
+Örnek biçimler: "SAVUN: Topu ortaya koy" / "SAVUN: İskeletlerle oyalat" / "SALDIR: Domuz Binicisi" / "BEKLE".`;
 
       const response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
