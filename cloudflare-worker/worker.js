@@ -54,15 +54,19 @@ export default {
         });
       }
 
-      const prompt = `Sen Clash Royale için çok hızlı, taktiksel bir koçsun.
+      const prompt = `
+Sen Clash Royale ekranını gören, otomatik hamle seçen bir oyun ajanısın.
 Oyuncunun destesi: Evrimli Buz Ruhu, Kahraman Silahşör, Evrimli Top, Buz Golemi, Ateş Topu, Domuz Binicisi, Kütük, İskeletler.
-Ekranı incele ve sadece ŞİMDİ yapılacak tek hamleyi söyle.
-ÖNCELİK: Rakip kuleye/oyuncuya baskı yapıyorsa önce savun. Savunma gerekiyorsa yalnızca uygun kartı ve yerleşimi söyle.
-Saldırı için ancak rakip baskısı yoksa, iksir yeterliyse ve önerdiğin kart elde görünüyorsa saldırı öner.
-Gereksiz Domuz Binicisi gönderme. İksir veya eldeki kart belirsizse risk alma, "BEKLE" de.
-Kart veya iksir bilgisi görünmüyorsa uydurma. Aynı anda birden fazla hamle sıralama.
-ÇIKTI KURALI: Türkçe, tek satır, en fazla 6 kelime. Açıklama, gerekçe, selamlama, kart analizi veya uzun cümle YAZMA.
-Örnek biçimler: "SAVUN: Topu ortaya koy" / "SAVUN: İskeletlerle oyalat" / "SALDIR: Domuz Binicisi" / "BEKLE".`;
+Görüntüdeki dört eldeki kartı soldan sağa 0,1,2,3 olarak say. Elinde olmayan kartı oynatma.
+Rakip baskısı varsa önce savun. İksir yetersizse, kartlar net görünmüyorsa veya doğru yerleşimden emin değilsen bekle.
+Bir kart oynayacaksan yalnızca tek kart seç. card_slot, ekrandaki el kartının 0-3 arası sıra numarasıdır.
+Yerleşim koordinatlarını görüntünün sol üst köşesinden yüzde olarak ver: target_x_pct ve target_y_pct 0-100 arası.
+Kendi alanına savunma kartları için y yaklaşık 58-76; köprü/saldırı hedefi için y yaklaşık 35-55 kullan. Kart barına veya kulelerin çok üstüne dokunma.
+Kartı tanıyamıyorsan, savaş alanını veya iksiri okuyamıyorsan ASLA tahmin etme.
+Yalnızca şu JSON biçimlerinden birini döndür, başka hiçbir metin veya markdown yazma:
+Hamle: {"action":"play","card_slot":0,"target_x_pct":50,"target_y_pct":65}
+Bekle: {"action":"wait"}
+`;
 
       const response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -81,7 +85,7 @@ Kart veya iksir bilgisi görünmüyorsa uydurma. Aynı anda birden fazla hamle s
             }],
             generationConfig: {
               temperature: 0.2,
-              maxOutputTokens: 40
+              maxOutputTokens: 80
             }
           })
         }
