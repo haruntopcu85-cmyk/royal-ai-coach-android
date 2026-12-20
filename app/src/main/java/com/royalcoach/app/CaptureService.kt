@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 class CaptureService : Service() {
     companion object {
         private const val WORKER_URL = "https://royal-ai-coach-v2.haruntopcu85.workers.dev"
-        private const val ANALYSIS_COOLDOWN_MS = 12000L
+        private const val ANALYSIS_COOLDOWN_MS = 3000L
     }
 
     private var projection: MediaProjection? = null
