@@ -84,7 +84,8 @@ Bekle: {"action":"wait"}
               ]
             }],
             generationConfig: {
-              temperature: 0.2,
+              temperature: 0.1,
+              responseMimeType: "application/json",
               maxOutputTokens: 80
             }
           })
