@@ -27,7 +27,8 @@ import java.util.concurrent.Executors
 class CaptureService : Service(), TextToSpeech.OnInitListener {
     companion object {
         private const val WORKER_URL = "https://royal-ai-coach-v2.haruntopcu85.workers.dev"
-        private const val ANALYSIS_COOLDOWN_MS = 10000L
+        private const val ANALYSIS_COOLDOWN_MS = 12000L
+        private const val SPEECH_COOLDOWN_MS = 12000L
     }
 
     private var projection: MediaProjection? = null
@@ -41,6 +42,7 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
     private var lastFrameSignature = Long.MIN_VALUE
     private var lastAnalysisAt = 0L
     private var lastSpokenAdvice = ""
+    private var lastSpokenAt = 0L
     private var width = 0
     private var height = 0
     private var density = 1
@@ -184,11 +186,20 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
                 val responseText = stream.bufferedReader().use { it.readText() }
                 val response = JSONObject(responseText)
                 if (status in 200..299 && response.has("advice")) {
-                    val advice = response.optString("advice", "Henüz öneri yok.")
+                    val advice = response.optString("advice",
+                        response.optString("answer", "BEKLE"))
+                        .replace(Regex("\\s+"), " ").trim().take(72)
                     handler.post {
                         showMessage(advice)
-                        if (advice != lastSpokenAdvice && tts != null) {
+                        val now = SystemClock.elapsedRealtime()
+                        val command = advice.uppercase(Locale("tr", "TR"))
+                        val isWait = command.contains("BEKLE") ||
+                            command.contains("NET DEĞİL") ||
+                            command.contains("ÖNERİ YOK")
+                        if (!isWait && advice != lastSpokenAdvice &&
+                            now - lastSpokenAt >= SPEECH_COOLDOWN_MS && tts != null) {
                             lastSpokenAdvice = advice
+                            lastSpokenAt = now
                             tts?.speak(advice, TextToSpeech.QUEUE_FLUSH, null, "royal_advice")
                         }
                     }
@@ -208,20 +219,22 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
     private fun showOverlay() {
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val view = TextView(this).apply {
-            text = "Royal AI Coach\nAI koçu hazırlanıyor…"
-            textSize = 13f
+            text = "Hazırlanıyor…"
+            textSize = 12f
+            maxLines = 2
             setTextColor(0xFFFFFFFF.toInt())
             setBackgroundColor(0xDD20242A.toInt())
-            setPadding(18, 14, 18, 14)
+            setPadding(9, 7, 9, 7)
         }
         val params = WindowManager.LayoutParams(
-            (resources.displayMetrics.widthPixels * 0.78f).toInt(),
+            (resources.displayMetrics.widthPixels * 0.44f).toInt(),
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.END; x = 12; y = 150 }
+        ).apply { gravity = Gravity.TOP or Gravity.END; x = 8; y = 170 }
         try {
             wm.addView(view, params)
             overlay = view
@@ -229,7 +242,7 @@ class CaptureService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun showMessage(message: String) {
-        handler.post { overlay?.text = "Royal AI Coach\n$message" }
+        handler.post { overlay?.text = message }
     }
 
     override fun onInit(status: Int) {
