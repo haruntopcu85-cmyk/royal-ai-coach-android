@@ -24,11 +24,11 @@ class MainActivity : Activity() {
             setPadding(28, 36, 28, 28)
         }
         root.addView(TextView(this).apply {
-            text = "Royal AI Coach\nOtomatik oyun prototipi"
+            text = "Royal AI Coach\\nTam otomatik oyun prototipi"
             textSize = 24f
         })
         root.addView(TextView(this).apply {
-            text = "Deneysel özellik: Gemini ekranı analiz eder ve kart seçip arenaya dokunmayı dener. Yanlış hamle yapabilir; oyun hesabına yaptırım riski vardır. Önce erişilebilirlik iznini aç. Otomatik mod varsayılan olarak kapalıdır."
+            text = "Yapay zekâ ekranı analiz eder, kartı ve hedefi seçer, ardından dokunmayı dener. Erişilebilirlik ve ekran paylaşımı izinleri gerekir. Yanlış hamle yapabilir; otomasyon oyun kurallarına aykırı olabilir ve hesabına yaptırım riski taşır. Önce dostluk/antrenman maçında dene."
             textSize = 15f
             setPadding(0, 18, 0, 18)
         })
@@ -39,8 +39,8 @@ class MainActivity : Activity() {
             }
         })
         autoPlayCheck = CheckBox(this).apply {
-            text = "Tam otomatik kart oynatma (deneysel)"
-            isChecked = false
+            text = "Tam otomatik kart oynatma"
+            isChecked = true
             setPadding(0, 12, 0, 12)
         }
         root.addView(autoPlayCheck)
@@ -54,7 +54,7 @@ class MainActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
-            text = "Analizi / otomatik modu başlat"
+            text = "AI otomatik oynamayı başlat"
             setOnClickListener {
                 if (!Settings.canDrawOverlays(this@MainActivity)) {
                     startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -62,9 +62,14 @@ class MainActivity : Activity() {
                     return@setOnClickListener
                 }
                 AutoPlayControl.enabled = autoPlayCheck.isChecked
-                if (AutoPlayControl.enabled && AutoPlayControl.service == null) {
+                if (!AutoPlayControl.enabled) {
+                    android.widget.Toast.makeText(this@MainActivity,
+                        "Otomatik oynama kutucuğunu işaretle.",
+                        android.widget.Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                if (AutoPlayControl.service == null) {
                     AutoPlayControl.enabled = false
-                    autoPlayCheck.isChecked = false
                     android.widget.Toast.makeText(this@MainActivity,
                         "Önce erişilebilirlik ayarlarından Royal AI Coach hizmetini etkinleştir.",
                         android.widget.Toast.LENGTH_LONG).show()
@@ -76,7 +81,7 @@ class MainActivity : Activity() {
             }
         })
         root.addView(Button(this).apply {
-            text = "Analizi ve otomatik modu durdur"
+            text = "Otomatik oynamayı durdur"
             setOnClickListener {
                 AutoPlayControl.enabled = false
                 stopService(Intent(this@MainActivity, CaptureService::class.java))
